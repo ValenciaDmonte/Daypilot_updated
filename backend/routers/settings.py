@@ -1,51 +1,59 @@
-
-
+#settings.py
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
 from sqlalchemy.orm import Session
+from .. import models
 from ..database import get_db
-from .users import get_current_user
-from ..schemas import SettingsSchema
-from ..models import User,Settings
+
 router = APIRouter(prefix="/settings", tags=["Settings"])
 
 
+# -------------------- FETCH SETTINGS --------------------
+@router.get("/{user_id}")
+def get_user_settings(user_id: int, db: Session = Depends(get_db)):
+    settings = db.query(models.UserSettings).filter_by(user_id=user_id).first()
 
-@router.get("/")
-def get_settings(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    settings = db.query(Settings).filter(Settings.user_id == current_user.id).first()
     if not settings:
-        settings = Settings(user_id=current_user.id)
+        # Create default if not found (useful for first-time users)
+        settings = models.UserSettings(user_id=user_id)
         db.add(settings)
         db.commit()
         db.refresh(settings)
 
     return {
-       
-        "profileVisibility": settings.profile_visibility,
-        "privacyMode": settings.privacy_mode,
-        "emailNotifications": settings.email_notifications,
-        "pushNotifications": settings.push_notifications,
-        "dndStart": settings.dnd_start,
-        "dndEnd": settings.dnd_end,
+        "user_id": settings.user_id,
+        "timetable_notifications": settings.timetable_notifications,
+        "habit_notifications": settings.habit_notifications,
+        "daily_email_report": settings.daily_email_report,
+        "daily_email_time": settings.daily_email_time.strftime("%H:%M") if settings.daily_email_time else None,
+        "habit_reminder_time": settings.habit_reminder_time.strftime("%H:%M") if settings.habit_reminder_time else None
     }
 
 
-@router.post("/")
-def update_settings(new_settings: SettingsSchema, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    settings = db.query(Settings).filter(Settings.user_id == current_user.id).first()
+# -------------------- UPDATE SETTINGS --------------------
+@router.put("/{user_id}")
+def update_user_settings(user_id: int, data: dict, db: Session = Depends(get_db)):
+    settings = db.query(models.UserSettings).filter_by(user_id=user_id).first()
     if not settings:
-        settings = Settings(user_id=current_user.id)
-        db.add(settings)
+        raise HTTPException(status_code=404, detail="Settings not found")
 
-    
-    settings.profile_visibility = new_settings.profileVisibility
-    settings.privacy_mode = new_settings.privacyMode
-    settings.email_notifications = new_settings.emailNotifications
-    settings.push_notifications = new_settings.pushNotifications
-    settings.dnd_start = new_settings.dndStart
-    settings.dnd_end = new_settings.dndEnd
+    for key, value in data.items():
+        if hasattr(settings, key):
+            if key in ["daily_email_time", "habit_reminder_time"] and isinstance(value, str):
+                from datetime import datetime
+                value = datetime.strptime(value, "%H:%M").time()
+            setattr(settings, key, value)
 
     db.commit()
     db.refresh(settings)
-    return {"message": "✅ Settings updated successfully", "settings": new_settings}
+    from ..routers.reminders import reschedule_user_jobs
+
+    # Reapply schedule dynamically when settings change
+    reschedule_user_jobs(
+     user_id,
+     settings.daily_email_time,
+     settings.habit_reminder_time
+    )
+    
+
+
+    return {"message": "Settings updated successfully", "settings": data}

@@ -54,44 +54,17 @@
           <!-- Robot Mascot -->
           <div class="robot-section">
             <div class="robot-container">
-              <div class="robot-mascot" :class="{ talking: isTyping }">
-                <!-- Robot Head -->
-                <div class="robot-head">
-                  <!-- Antenna -->
-                  <div class="antenna">
-                    <div class="antenna-ball"></div>
-                  </div>
-                  
-                  <!-- Face -->
-                  <div class="robot-face">
-                    <div class="robot-eyes">
-                      <div class="eye left-eye"></div>
-                      <div class="eye right-eye"></div>
-                    </div>
-                    <div class="robot-mouth"></div>
-                  </div>
-                </div>
+  <div ref="lottieContainer" class="lottie-robot"></div>
 
-                <!-- Robot Body -->
-                <div class="robot-body">
-                  <div class="body-light"></div>
-                </div>
+  <div class="robot-info">
+    <h3>DayPilot Assistant</h3>
+    <div class="status-indicator">
+      <span class="status-dot"></span>
+      <span>Online & Ready</span>
+    </div>
+  </div>
+</div>
 
-                <!-- Robot Arms -->
-                <div class="robot-arms">
-                  <div class="arm left-arm"></div>
-                  <div class="arm right-arm"></div>
-                </div>
-              </div>
-
-              <div class="robot-info">
-                <h3>DayPilot Assistant</h3>
-                <div class="status-indicator">
-                  <span class="status-dot"></span>
-                  <span>Online & Ready</span>
-                </div>
-              </div>
-            </div>
 
             <!-- Quick Actions -->
             <div class="quick-actions">
@@ -201,6 +174,8 @@
 
 <script>
 import API from "@/api/api";
+import lottie from "lottie-web";
+import robotAnimation from "@/assets/robot-chat.json";
 
 export default {
   props: ['isDarkMode'],
@@ -342,10 +317,23 @@ export default {
       }
     },
 
+     
     sendQuickMessage(message) {
       this.userInput = message;
       this.sendMessage();
     },
+
+    initLottie() {
+  if (this.$refs.lottieContainer) {
+    this.robotAnimInstance = lottie.loadAnimation({
+      container: this.$refs.lottieContainer,
+      renderer: "svg",
+      loop: true,
+      autoplay: true,
+      animationData: robotAnimation,
+    });
+  }
+},
 
     clearChat() {
       if (confirm("Clear all chat history?")) {
@@ -380,7 +368,7 @@ export default {
   mounted() {
     this.initializeChat();
     this.scrollToBottom();
-
+    this.initLottie();
     window.addEventListener('storage', this.handleStorageChange);
     window.addEventListener('darkModeChanged', this.handleDarkModeChange);
     
@@ -393,11 +381,25 @@ export default {
   beforeUnmount() {
     window.removeEventListener('storage', this.handleStorageChange);
     window.removeEventListener('darkModeChanged', this.handleDarkModeChange);
+    if (this.robotAnimInstance) this.robotAnimInstance.destroy();
+
   },
 };
 </script>
 
 <style scoped>
+.lottie-robot {
+  width: 180px;
+  height: 180px;
+  margin: 0 auto 24px;
+  animation: float-robot 3s ease-in-out infinite;
+}
+
+@keyframes float-robot {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
 .chatbot-page {
   min-height: 100vh;
   background: linear-gradient(135deg, #f8fafc 0%, #e8f1f8 100%);

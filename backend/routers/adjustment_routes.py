@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from datetime import date
 from ..database import get_db
 from .. import models
-from .users import get_current_user
+from .auth_dependency import get_current_user
 from ..models import User
 
 router = APIRouter(prefix="/adjustments", tags=["Adjustments"])

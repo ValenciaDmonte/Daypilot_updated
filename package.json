@@ -4,6 +4,7 @@
     "@primeuix/themes": "^1.2.5",
     "axios": "^1.12.2",
     "chart.js": "^4.5.1",
+    "click": "^0.1.0",
     "lottie-web": "^5.13.0",
     "primeicons": "^7.0.0",
     "primevue": "^4.4.1",

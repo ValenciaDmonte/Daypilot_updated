@@ -5,7 +5,7 @@ from typing import List
 
 from .. import models, schemas
 from ..database import get_db
-from .users import get_current_user
+from .auth_dependency import get_current_user
 
 router = APIRouter(prefix="/habits", tags=["Habits"])
 

@@ -4,7 +4,7 @@ from .. import schemas, chatbot
 from ..database import get_db
 
 from ..models import User
-from .users import get_current_user
+from .auth_dependency import get_current_user
 
 router = APIRouter( prefix="/chatbot", tags=["Chatbot"])
 

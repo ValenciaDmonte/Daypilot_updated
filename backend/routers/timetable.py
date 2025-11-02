@@ -1,8 +1,9 @@
+#timetable.py
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Timetable,User
-from .users import get_current_user
+from .auth_dependency import get_current_user
 from ..schemas import TimetableCreate, TimetableOut
 from typing import List
 

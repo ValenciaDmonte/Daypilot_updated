@@ -42,7 +42,7 @@ import robotDance from '@/assets/robot_dance.json';
 import AppFooter from './AppFooter.vue';
 
 export default {
-  components:{AppFooter},
+  components: { AppFooter },
   name: 'LoginPage',
   data() {
     return {
@@ -52,7 +52,7 @@ export default {
     };
   },
   mounted() {
-    // Load robot animation
+    // 🕺 Robot animation
     lottie.loadAnimation({
       container: this.$refs.animationContainer,
       renderer: 'svg',
@@ -61,7 +61,7 @@ export default {
       animationData: robotDance,
     });
 
-    // Starfield animation
+    // ✨ Starfield background
     const canvas = document.getElementById('starfield');
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
@@ -101,11 +101,11 @@ export default {
         });
 
         if (res.data.access_token) {
-          localStorage.setItem('token', res.data.access_token);
-          localStorage.setItem("fullName",res.data.full_name);
-          this.message = "Login successful!";
-          this.$router.push('/dashboard');
-        } else {
+  localStorage.setItem("token", res.data.access_token);
+  localStorage.setItem("user", JSON.stringify(res.data)); // ✅ store whole user
+  this.message = "Login successful!";
+  this.$router.push("/dashboard");
+} else {
           this.message = "Login failed!";
         }
       } catch (err) {
@@ -119,6 +119,7 @@ export default {
   }
 };
 </script>
+
 
 <style scoped>
 

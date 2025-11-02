@@ -10,7 +10,7 @@ import os
 import pickle
 from ..database import get_db
 from ..models import User
-from .users import get_current_user
+from .auth_dependency import get_current_user
 import urllib.parse
 
 router = APIRouter(prefix="/calendar", tags=["Calendar"])

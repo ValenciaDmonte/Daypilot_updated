@@ -1,3 +1,4 @@
+#users.py
 from fastapi import APIRouter, Depends, HTTPException,status
 from sqlalchemy.orm import Session
 from fastapi.security import OAuth2PasswordRequestForm,OAuth2PasswordBearer
@@ -28,19 +29,18 @@ def register_user(user: UserCreate, db: Session = Depends(get_db)):
 @router.post("/login")
 def login_user(user: UserLogin, db: Session = Depends(get_db)):
     logged_user = db.query(User).filter(User.email == user.email).first()
-    if not user or not verify_password(user.password, logged_user.password):
+
+    # 🧠 fix: check logged_user, not user (since user is just the request body)
+    if not logged_user or not verify_password(user.password, logged_user.password):
         raise HTTPException(status_code=400, detail="Invalid credentials")
-    
-    access_token = create_access_token({"sub": user.email})
-    return {"access_token": access_token, "token_type": "bearer","full_name":logged_user.full_name}
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="users/login")
+    access_token = create_access_token({"sub": logged_user.email})
 
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
-    payload = decode_access_token(token)
-    if payload is None:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
-    user = db.query(User).filter(User.email == payload.get("sub")).first()
-    if user is None:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
-    return user
+    # ✅ return id so frontend can store it
+    return {
+        "id": logged_user.id,
+        "access_token": access_token,
+        "token_type": "bearer",
+        "full_name": logged_user.full_name,
+        "email": logged_user.email
+    }
